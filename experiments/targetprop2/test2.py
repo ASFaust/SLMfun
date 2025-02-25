@@ -4,7 +4,7 @@ from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
 # Example usage
-net = TargetPropNetwork([28*28, 100, 10],use_bias=True)
+net = TargetPropNetwork([28*28, 256, 128, 10],use_bias=True)
 
 # load mnist data
 transform = transforms.Compose([
@@ -15,16 +15,16 @@ train_dataset = datasets.FashionMNIST(root='./data', train=True, download=True, 
 
 train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
 
-def create_target(target_index,  output):
-    #get the max activation index of the output for each sample in the batch
-    #_, predicted = torch.max(output.data, 1)
-    #swap the target index with the predicted index
-    #ret = output.clone()
-    ##ret[torch.arange(ret.size(0)), target_index] = output[torch.arange(ret.size(0)), predicted]
-    #ret[torch.arange(ret.size(0)), predicted] = output[torch.arange(ret.size(0)), target_index]
-    #instead of doing that, return a one-hot vector with the target index set to 1
-    ret = torch.ones_like(output) * 0
-    ret[torch.arange(ret.size(0)), target_index] = 1
+def create_target(target_index, output):
+    # Initialize a tensor filled with 0.0
+    ret = torch.ones_like(output) * 0.0
+    ret[torch.arange(ret.size(0)), target_index] = 1.0
+
+    # Ensure leniency: if output > 1.0 for true label, set target to output
+    # If output < -1.0 for false labels, set target to output
+    ret = torch.where((output > 1.0) & (ret == 1.0), output, ret)
+    ret = torch.where((output < 0.0) & (ret == 0.0), output, ret)
+
     return ret
 
 def measure_accuracy(output, target_index):

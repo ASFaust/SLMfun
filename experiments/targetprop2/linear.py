@@ -2,11 +2,12 @@ import torch
 
 class TargetPropLinear:
     def __init__(self, in_dim, out_dim):
-        self.weight = torch.randn((out_dim, in_dim), requires_grad=False) * 0.01
+        self.weight = torch.randn((out_dim, in_dim), requires_grad=False) * 0.001
         self.in_dim = in_dim
         self.out_dim = out_dim
         self.last_x = None
         self.last_y = None
+        self.w_acc = torch.zeros_like(self.weight, requires_grad=False)
 
     def forward(self, x):
         with torch.no_grad():
@@ -31,7 +32,12 @@ class TargetPropLinear:
             factor = dy / x_norm #shape (batch_size, out_dim)
             dw = torch.matmul(factor.T, self.last_x) / self.last_x.shape[0] #shape (out_dim, in_dim)
 
-            self.weight += dw
+            self.w_acc = self.w_acc * 0.9 + dw
+            self.weight += self.w_acc * 0.1
+
+            #self.weight += dw
+
+            #maybe we can find some way to compute an update for the weights that is more efficient
 
             #recompute the output
             y = torch.matmul(self.last_x, self.weight.T)
@@ -43,7 +49,6 @@ class TargetPropLinear:
             w_norm = (self.weight * self.weight).sum(dim=1) #shape (out_dim)
             w_norm = w_norm.unsqueeze(0)
             factor = dy / w_norm #shape (batch_size, out_dim)
-            dx = torch.matmul(factor, self.weight) / self.weight.shape[0] #shape (batch_size, in_dim)
+            dx = torch.matmul(factor, self.weight) / self.out_dim
             x_prime = self.last_x + dx
-
             return x_prime
