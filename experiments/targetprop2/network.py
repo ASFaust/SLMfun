@@ -26,7 +26,6 @@ class TargetPropNetwork:
             self.layers.append(TargetPropLinear(input_dim, output_dim, pre_activation=self.last_activation, use_bias=use_bias))
             # Add Activation function
             self.activations.append(CbrtActivation())
-
             self.last_activation = self.activations[-1]
 
     def forward(self, x):
