@@ -40,14 +40,17 @@ which simplifies the above equation, eliminating the dependencies on those norms
 
 This might make it easier for the optimizers, such as Adam, to converge, as they can only approximate the diagonal terms of the Hessian matrix.
 
-This might also explain why decaying learning rates are needed in deep learning, as the learning rate has to be adapted to the local curvature of the loss function, 
+This might also explain why decaying learning rates are needed in deep learning, 
+as the learning rate has to be adapted to the local curvature of the loss function, 
 which gets more non-linear with the progress of training.
 
-This all highlights the fact that even the most simple linear neurons have a complex loss surface, which is why the gradient is really just a very local approximation of the loss surface.
+This all highlights the fact that even the most simple linear neurons have a complex loss surface, 
+which is why the gradient is really just a very local approximation of the loss surface.
 
 ## Target propagation
 
-The idea of target propagation is to directly compute the changes in the weights and inputs of a neuron that are needed to produce a given target output.
+The idea of target propagation is to directly compute the changes in the weights and inputs of a neuron that are needed to 
+produce a given target output.
 
 We start with taking the standard backpropagation formula for the x of a linear neuron:
 
